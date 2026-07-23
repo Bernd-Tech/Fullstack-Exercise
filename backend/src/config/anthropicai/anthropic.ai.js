@@ -29,7 +29,6 @@ stream.on("text", (text) => {
     });
 
 stream.on("message", (message) => {
-        streamResponse("done", message);
         resolve(message);
     });
 

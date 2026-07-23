@@ -69,10 +69,10 @@ export const Chat = () => {
   const postNewMessage = async (e) => {
     e.preventDefault();
     const trimmedUserMessage = userMessage.trim();
-    if (trimmedUserMessage === "") {
-      return;
-    }
+    if (trimmedUserMessage === "") return;
 
+    setUserMessage("");
+    
     const messageId = uuidv4();
     const aiResponseId = uuidv4();
     const createdAt = Date.now();
@@ -81,7 +81,8 @@ export const Chat = () => {
       addUserMessage({ content: trimmedUserMessage, messageId, createdAt }),
     );
     dispatch(startResponseStream({ aiResponseId }));
-    dispatch(
+
+    await dispatch(
       sendMessage({
         content: trimmedUserMessage,
         messageId,
@@ -90,8 +91,6 @@ export const Chat = () => {
         currentSessionId: sessionId,
       }),
     );
-
-    setUserMessage("");
   };
 
   const handleKeyDown = async (e) => {
@@ -101,14 +100,6 @@ export const Chat = () => {
 
     if (e.key === "Enter" && !e.shiftKey && userMessage.trim() !== "") {
       await postNewMessage(e);
-      console.log("sendMessage completed");
-
-      dispatch(
-        chatApi.util.invalidateTags([
-          { type: "SessionMessages", id: sessionId },
-        ]),
-      );
-      console.log("Cache invalidated");
       return;
     }
     return;

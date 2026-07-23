@@ -23,11 +23,15 @@ const postMessageController= async (req, res) => {
     console.log("Received message in controller: ", req.body, req.isNewSession);
     streamResponse("loadingStage", {stage: "Receiving your input..."});
     // To Do's: validate + sanitize message content
-    const {content, messageId, role, currentSessionId, createdAt} = req.body;
+    const {content, clientMessageId, clientAiResponseId, role, currentSessionId, createdAt} = req.body;
     const userId = req.user.id;
     const {isNewSession} = req;
     const title = "Super nice!";
-    const aiResponseId = uuidv4();
+    // IDs written to the DB are always server-generated; the client-supplied
+    // clientMessageId / clientAiResponseId are only used to correlate the
+    // reconciliation events back to the optimistic entries in the Redux store.
+    const serverUserMessageId = uuidv4();
+    const serverAiResponseId = uuidv4();
     
     let tokenUsage;
     let completedAiResponse;
@@ -43,8 +47,12 @@ const postMessageController= async (req, res) => {
         streamResponse("startNewSession", currentSessionId);
     }
 
-    await insertNewChatMessage(role, userId, currentSessionId, messageId, content, createdAt);
-    
+    await insertNewChatMessage(role, userId, currentSessionId, serverUserMessageId, content, createdAt);
+    streamResponse("userMessagePersisted", {
+        clientMessageId,
+        serverMessageId: serverUserMessageId,
+    });
+
     //Most recent messages in reversed order sot that llm receives them in correct chronological order
     const recentMessages = (await getRecentMessages(currentSessionId, userId)).reverse();
     console.log("recent messages for ai response: ", recentMessages)
@@ -63,8 +71,16 @@ const postMessageController= async (req, res) => {
     completedAiResponse = aiResponse.content[0].text;
     unixTimestamp = Date.now();
 
-    await insertNewChatMessage(aiResponse.role, userId, currentSessionId, aiResponseId, completedAiResponse, unixTimestamp, aiResponse.model, tokenUsage);
+    await insertNewChatMessage(aiResponse.role, userId, currentSessionId, serverAiResponseId, completedAiResponse, unixTimestamp, aiResponse.model, tokenUsage);
     console.log("ai response inserted in db");
+
+    streamResponse("done", {
+        clientMessageId,
+        serverMessageId: serverUserMessageId,
+        clientAiResponseId,
+        serverAiResponseId,
+        timestamp: unixTimestamp,
+    });
    
     } catch (error) {
         console.log("chat/messages route error: ", error);

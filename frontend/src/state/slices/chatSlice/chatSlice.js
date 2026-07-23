@@ -29,12 +29,12 @@ export const sendMessage = createAsyncThunk(
       },
       // Security rule: Never use user ID from req body for authorization. Malicious user might attempt to get data from different user.
       body: JSON.stringify({
-        messageId,
+        clientMessageId: messageId,
+        clientAiResponseId: aiResponseId,
         role: "user",
         content,
         currentSessionId,
         createdAt,
-        aiResponseId,
       }),
     });
 
@@ -89,8 +89,23 @@ export const sendMessage = createAsyncThunk(
             dispatch(setLoadingStage(parsed.stage));
             break;
 
+          case "userMessagePersisted":
+            dispatch(rekeyMessage({
+              clientId: parsed.clientMessageId,
+              serverId: parsed.serverMessageId,
+            }));
+            break;
+
           case "done":
-            dispatch(finishMessage({ aiResponseId, messageId }));
+            dispatch(rekeyMessage({
+              clientId: parsed.clientAiResponseId,
+              serverId: parsed.serverAiResponseId,
+            }));
+            dispatch(finishMessage({
+              aiResponseId: parsed.serverAiResponseId,
+              messageId: parsed.serverMessageId,
+              timestamp: parsed.timestamp,
+            }));
             dispatch(chatApi.util.invalidateTags([
               {type: "SessionMessages", id: currentSessionId}
             ]))
@@ -179,20 +194,24 @@ const chatSlice = createSlice({
       streamPlaceholder.content += parsed;
     },
     finishMessage: (state, action) => {
-      const { aiResponseId, messageId } = action.payload;
+      const { aiResponseId, messageId, timestamp } = action.payload;
       const aiMsg = state.messages.find(
         (message) => message.messageId === aiResponseId
       );
       if (aiMsg) {
         aiMsg.status = "fulfilled";
-        // ToDo: Need to get timestamp from backend
-        aiMsg.timestamp = Date.now();
+        aiMsg.timestamp = timestamp ?? Date.now();
       }
 
       const userMsg = state.messages.find(
         (message) => message.messageId === messageId
       );
       if (userMsg) userMsg.status = "fulfilled";
+    },
+    rekeyMessage: (state, action) => {
+      const { clientId, serverId } = action.payload;
+      const msg = state.messages.find((m) => m.messageId === clientId);
+      if (msg) msg.messageId = serverId;
     },
     setLoadingStage: (state, action) => {
       const currentStage = action.payload;
@@ -266,6 +285,7 @@ export const {
   startResponseStream,
   addTokensToStream,
   finishMessage,
+  rekeyMessage,
   setLoadingStage,
   setError,
   clearMessages,
