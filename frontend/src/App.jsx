@@ -30,7 +30,7 @@ const App = () => {
 
         <Route element={<DashboardLayout/>}>
         <Route
-            path="/ai-guide"
+            path="/ai-guide/new"
             element={
               <ProtectedRoute>
                 <AiGuidePage />

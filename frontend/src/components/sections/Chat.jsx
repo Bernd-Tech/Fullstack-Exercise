@@ -12,7 +12,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { v4 as uuidv4 } from "uuid";
 // import { loadSessionMessages } from "../../state/slices/chatSlice/chatSlice";
-import { chatApi } from "../../state/slices/chatSlice/chatApi.js";
+// import { chatApi } from "../../state/slices/chatSlice/chatApi.js";
 import { useGetSessionMessagesQuery } from "../../state/slices/chatSlice/chatApi.js";
 
 export const Chat = () => {

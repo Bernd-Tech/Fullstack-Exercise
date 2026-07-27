@@ -54,10 +54,12 @@ const Sidebar = () => {
           </div>
           <div className="flex flex-col gap-3">
             <ul className="space-y-1">
+              <Link to="/ai-guide/new">
               <li className="flex items-center gap-2 p-1 text-sm -translate-x-1 rounded-md cursor-pointer hover:text-(--color-text-hover) hover:bg-(--color-bg-hover-dark)">
                 <PlusIcon size="5" />
                 <span>New Session</span>
               </li>
+              </Link>
               <li className="flex items-center gap-2 p-1 text-sm -translate-x-1 rounded-md cursor-pointer hover:text-(--color-text-hover) hover:bg-(--color-bg-hover-dark)">
                 <SearchIcon size="5" />
                 <span>Search</span>
