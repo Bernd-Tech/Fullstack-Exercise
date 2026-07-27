@@ -18,13 +18,19 @@ export const chatApi = createApi({
       return Headers;
     },
   }),
+  tagTypes: ["Sessions", "SessionMessages"],
   // refetchOnFocus: true,
   endpoints: (builder) => ({
-    getSessions: builder.query({ query: () => "/sessions" }),
+    getSessions: builder.query({ 
+      query: () => "/sessions",
+      providesTags: (result, error) => [
+        { type: "Sessions", id: "LIST" }
+      ]
+    }),
     getSessionMessages: builder.query({
       query: (sessionId) => `/sessions/${sessionId}/messages`,
-      providesTags: (result, error, sessionId) => [
-        { type: "SessionMessages", id: sessionId },
+      providesTags: (result, error, id) => [
+        { type: "SessionMessages", id },
       ],
     }),
   }),

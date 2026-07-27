@@ -79,6 +79,9 @@ export const sendMessage = createAsyncThunk(
         switch (eventName) {
           case "startNewSession":
             dispatch(createNewSession(parsed));
+            dispatch(chatApi.util.invalidateTags([
+              {type: "Sessions", id: "LIST"}
+            ]))
             break;
 
           case "responseToken":

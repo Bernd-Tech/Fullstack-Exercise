@@ -26,7 +26,7 @@ const postMessageController= async (req, res) => {
     const {content, clientMessageId, clientAiResponseId, role, currentSessionId, createdAt} = req.body;
     const userId = req.user.id;
     const {isNewSession} = req;
-    const title = "Super nice!";
+    const title = "Super fresh!";
     // IDs written to the DB are always server-generated; the client-supplied
     // clientMessageId / clientAiResponseId are only used to correlate the
     // reconciliation events back to the optimistic entries in the Redux store.
