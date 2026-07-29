@@ -11,10 +11,8 @@ import { DotsIcon, DeleteIcon, PencilIcon } from "../ui/icons.jsx";
 export default function SessionItem({
   sessionId,
   title,
-  isActive = false,
   basePath = "/ai-guide",
 }) {
-  const [isHovered, setIsHovered] = useState(false);
   const [isSelected, setIsSelected] = useState(false);
   const itemOptions = useRef(null);
   const { isOpen, setIsOpen } = useClickOutside({
@@ -24,17 +22,15 @@ export default function SessionItem({
   const href = `${basePath}/${sessionId}`;
 
   return (
-    <li className="opacity-100 active:border-2 active:text-(--color-text-hover)" ref={itemOptions}>
+    <li className="opacity-100" ref={itemOptions}>
       <div
         className="relative group"
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
       >
         {/* Session link */}
         <NavLink
           to={href}
           className={({ isActive }) =>
-            `-translate-x-2 duration-75 flex items-center w-full h-8 px-2 py-1.5 rounded-md text-xs font-medium whitespace-nowrap overflow-hidden select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:text-(--color-text-hover) hover:bg-(--color-bg-hover-dark) ${
+            `group -translate-x-2 duration-75 flex items-center w-full h-8 px-2 py-1.5 rounded-md text-xs font-medium whitespace-nowrap overflow-hidden select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:text-(--color-text-hover) hover:bg-(--color-bg-hover-dark) ${
               isActive ? `bg-(--color-bg-hover-dark) text-(--color-text-hover) ${setIsSelected(true)}` : `${setIsSelected(false)}`
             }`
           }
@@ -42,11 +38,7 @@ export default function SessionItem({
           {/* Fade-out mask toward the right edge to prevent title clashing with the options button */}
           {/* flex container + "truncate on child element -> "..." at the end of span" */}
           <span
-            className={`truncate text-sm flex-1 [mask-size:100%_100%] ${
-              isHovered
-                ? "[mask-image:linear-gradient(to_right,black_78%,transparent_95%)]"
-                : "[mask-image:linear-gradient(to_right,black_90%,transparent_100%)]"
-            }`}
+            className={`pr-3 truncate text-sm flex-1 [mask-size:100%_100%] group-hover:[mask-image:linear-gradient(to_right,black_78%,transparent_95%)] ${isSelected ? "[mask-image:linear-gradient(to_right,black_78%,transparent_95%)]" : "[mask-image:linear-gradient(to_right,black_100%,transparent_100%)]"}`}
           >
             {title}
           </span>
@@ -54,8 +46,8 @@ export default function SessionItem({
 
         {/* Options button — always visible when active, fades in on hover otherwise */}
         <div
-          className={`absolute right-0 top-1/2 rounded-md -translate-y-1/2 transition-opacity duration-75 ${
-            isHovered || isSelected
+          className={`absolute right-0 top-1/2 rounded-md -translate-y-1/2 transition-opacity duration-75 group-hover:opacity-100 group-hover:bg-(--color-bg-hover-dark) ${
+            isSelected
               ? "opacity-100 bg-(--color-bg-hover-dark)"
               : "opacity-0"
           }`}
