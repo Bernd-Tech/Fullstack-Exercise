@@ -5,7 +5,7 @@ export const useClickOutside = ({elementRef, initialState = false, eventType, on
 
     useEffect(() => {
         const close = (e) => {
-        // if ref is assigned an element and passed to useClickOutside and ref.current does not contain evvvent target elemnt -> setIsOpen(false)
+        // if ref is assigned an element and passed to useClickOutside and ref.current does not contain event target element -> setIsOpen(false)
         if (elementRef.current && !elementRef.current.contains(e.target))
             setIsOpen(false);
 

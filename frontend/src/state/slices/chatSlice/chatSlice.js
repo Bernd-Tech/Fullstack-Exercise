@@ -19,6 +19,7 @@ export const sendMessage = createAsyncThunk(
     const state = await getState();
     const loggedUser = state.auth.user;
     const token = loggedUser.access_token;
+    let newSessionId = null;
     // const currentSessionId = state.chat.currentSessionId || null;
 
     const response = await fetch("http://localhost:3001/api/chat/messages", {
@@ -78,6 +79,7 @@ export const sendMessage = createAsyncThunk(
 
         switch (eventName) {
           case "startNewSession":
+            newSessionId = parsed;
             dispatch(createNewSession(parsed));
             dispatch(chatApi.util.invalidateTags([
               {type: "Sessions", id: "LIST"}
@@ -109,6 +111,7 @@ export const sendMessage = createAsyncThunk(
               messageId: parsed.serverMessageId,
               timestamp: parsed.timestamp,
             }));
+            dispatch(setLoadingStage(""));
             dispatch(chatApi.util.invalidateTags([
               {type: "SessionMessages", id: currentSessionId}
             ]))
@@ -116,10 +119,15 @@ export const sendMessage = createAsyncThunk(
 
           case "error":
             dispatch(setError(parsed.message));
+            dispatch(chatApi.util.invalidateTags([
+              {type: "SessionMessages", id: currentSessionId}
+            ]))
             break;
         }
       }
     }
+
+    return { newSessionId };
   }
 );
 

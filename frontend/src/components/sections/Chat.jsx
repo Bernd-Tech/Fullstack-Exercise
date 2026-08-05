@@ -1,7 +1,7 @@
 import { MessageBubble } from "../chat/MessageBubble.jsx";
 import { Button } from "../ui/Button";
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useState, useRef } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import {
   sendMessage,
   updateCurrentSessionId,
@@ -12,13 +12,15 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { v4 as uuidv4 } from "uuid";
 // import { loadSessionMessages } from "../../state/slices/chatSlice/chatSlice";
-import { chatApi } from "../../state/slices/chatSlice/chatApi.js";
+// import { chatApi } from "../../state/slices/chatSlice/chatApi.js";
 import { useGetSessionMessagesQuery } from "../../state/slices/chatSlice/chatApi.js";
 
 export const Chat = () => {
   const { sessionId } = useParams();
   const [userMessage, setUserMessage] = useState("");
+  const isNewSession = useRef(false);
   const dispatch = useDispatch();
+  let navigate = useNavigate();
   // The query will be skipped if there is no user.
   const {
     data: sessionMessagesData,
@@ -26,7 +28,8 @@ export const Chat = () => {
     // isLoading: isLoadingSessionMessages,
   } = useGetSessionMessagesQuery(sessionId, {skip: !sessionId});
 
-  const cachedMessages = sessionMessagesData?.messages?.map(m => ({
+  const cachedMessages = !sessionId ? [] 
+  : sessionMessagesData?.messages?.map(m => ({
     messageId: m.id,
     content: m.content,
     role: m.role,
@@ -50,6 +53,12 @@ export const Chat = () => {
   // Clear Redux messages when navigating to a different session so the previous
   // session's optimistic messages don't bleed into the next session's view.
   useEffect(() => {
+    if (isNewSession.current) {
+      isNewSession.current = false;
+      dispatch(updateCurrentSessionId(sessionId));
+      return;
+    }
+
     dispatch(clearMessages());
     dispatch(updateCurrentSessionId(sessionId));
   }, [sessionId]);
@@ -60,6 +69,7 @@ export const Chat = () => {
     (message) => message.status === "pending",
   );
   const buttonIsDisabled = pendingMessage;
+  const showMessage = sessionId || pendingMessage;
 
   const storeUserMessage = (e) => {
     const newMessageContent = e.target.value;
@@ -82,15 +92,25 @@ export const Chat = () => {
     );
     dispatch(startResponseStream({ aiResponseId }));
 
-    await dispatch(
+    try {
+      const result = await dispatch(
       sendMessage({
         content: trimmedUserMessage,
         messageId,
         aiResponseId,
         createdAt,
         currentSessionId: sessionId,
-      }),
-    );
+        }),
+      ).unwrap();
+      
+      if (!sessionId && result?.newSessionId) {
+        isNewSession.current = true;
+        navigate(`/ai-guide/${result.newSessionId}`, { replace: true })
+      }
+
+      } catch {
+        // handled via sendMessage.rejected in the slice
+      }
   };
 
   const handleKeyDown = async (e) => {
@@ -110,8 +130,9 @@ export const Chat = () => {
       <div className="py-2 h-full">
         <div className="h-full w-full flex flex-col">
           <div className="w-full h-full overflow-y-scroll pl-6 pr-8 py-4">
-            {sessionId ? (
-              messages.map(
+            {showMessage ? (
+              <>
+              {messages.map(
                 ({ messageId, role, content, timestamp }) => {
                   return (
                     <MessageBubble
@@ -122,7 +143,14 @@ export const Chat = () => {
                     />
                   );
                 },
-              )
+              )}
+              {pendingMessage && (
+                <div>
+                  <p className="animate-pulse">{loadingStage}</p>
+              </div>
+              )}
+
+              </>
             ) : (
               <div className="w-full h-full flex flex-col justify-center items-center gap-4">
                 <p className="text-(--color-light) text-sm">
@@ -132,13 +160,10 @@ export const Chat = () => {
                   Please select a session from the sidebar or start a new one.
                 </p>
               </div>
-            )}
-            {pendingMessage && (
-              <div>
-                <p className="animate-pulse">{loadingStage}</p>
-              </div>
-            )}
+            )
+          }
           </div>
+
           <div className="flex flex-col gap-2 w-full items-center pb-1">
             <div className="w-[70%] flex justify-between gap-3">
               <textarea

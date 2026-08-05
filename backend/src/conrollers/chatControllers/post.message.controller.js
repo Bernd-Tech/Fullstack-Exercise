@@ -33,7 +33,7 @@ const postMessageController = async (req, res) => {
     } = req.body;
     const userId = req.user.id;
     const { isNewSession } = req;
-    const title = "This is surprising, yes surprising indeed!";
+    const title = "I will succeed in conquering this error!";
     // IDs written to the DB are always server-generated; the client-supplied
     // clientMessageId / clientAiResponseId are only used to correlate the
     // reconciliation events back to the optimistic entries in the Redux store.

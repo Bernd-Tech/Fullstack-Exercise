@@ -1,5 +1,5 @@
-import { useState, useRef } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { useRef } from "react";
+import { Link, NavLink, useMatch } from "react-router-dom";
 import { useClickOutside } from "../../hooks/useClickOutside.js";
 import { DotsIcon, DeleteIcon, PencilIcon } from "../ui/icons.jsx";
 
@@ -13,13 +13,13 @@ export default function SessionItem({
   title,
   basePath = "/ai-guide",
 }) {
-  const [isSelected, setIsSelected] = useState(false);
+  const href = `${basePath}/${sessionId}`;
+  const isSelected = useMatch(href);
   const itemOptions = useRef(null);
   const { isOpen, setIsOpen } = useClickOutside({
     elementRef: itemOptions,
     eventType: "mousedown",
   });
-  const href = `${basePath}/${sessionId}`;
 
   return (
     <li className="opacity-100" ref={itemOptions}>
@@ -29,9 +29,10 @@ export default function SessionItem({
         {/* Session link */}
         <NavLink
           to={href}
+          // isActive applies an active class (therefore could style all active links with a css ) when the link matches the current route.
           className={({ isActive }) =>
             `group -translate-x-2 duration-75 flex items-center w-full h-8 px-2 py-1.5 rounded-md text-xs font-medium whitespace-nowrap overflow-hidden select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring hover:text-(--color-text-hover) hover:bg-(--color-bg-hover-dark) ${
-              isActive ? `bg-(--color-bg-hover-dark) text-(--color-text-hover) ${setIsSelected(true)}` : `${setIsSelected(false)}`
+              isActive ? `bg-(--color-bg-hover-dark) text-(--color-text-hover)` : ``
             }`
           }
         >
