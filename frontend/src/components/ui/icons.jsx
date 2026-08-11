@@ -164,6 +164,33 @@ export const MicrophoneIcon = ({
   );
 };
 
+export const SoundIcon = ({
+  strokeWidth = "1.5",
+  size,
+  stroke = "currentColor",
+  disabled,
+  onClick
+}) => {
+  return (
+    <svg
+      onClick={onClick}
+      disabled={disabled}
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      strokeWidth={strokeWidth}
+      stroke={stroke}
+      className={`w-${size} h-${size}`}
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z"
+      />
+    </svg>
+  );
+};
+
 export const DeleteIcon = ({
   strokeWidth = "1.5",
   size,
@@ -257,7 +284,7 @@ export const ProfileSolidIcon = ({
   strokeWidth = "1.5",
   size,
   stroke = "currentColor",
-  fill = "currentColor"
+  fill = "currentColor",
 }) => {
   return (
     <svg
@@ -345,6 +372,27 @@ export const PencilIcon = ({
         strokeLinejoin="round"
         d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"
       />
+    </svg>
+  );
+};
+
+export const PauseIcon = ({
+  strokeWidth = "1.5",
+  size,
+  stroke = "currentColor",
+  onClick
+}) => {
+  return (
+    <svg
+    onClick={onClick}
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth={strokeWidth}
+      stroke={stroke}
+      className={`w-${size} h-${size}`}
+    >
+       <path fillRule="evenodd" d="M6.75 5.25a.75.75 0 0 1 .75-.75H9a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75V5.25Zm7.5 0A.75.75 0 0 1 15 4.5h1.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V5.25Z" clipRule="evenodd" />
     </svg>
   );
 };
