@@ -13,9 +13,11 @@ export const MessageBubble = ({ message, role = "user", timestamp }) => {
   });
 
   const handleSpeak = async () => {
+    console.log("Calling handleSpeak", performance.now())
     try {
       if (!audioTrack) {
         setIsLoading(true);
+        console.log("Set isLoading", performance.now())
         const response = await fetch("http://localhost:3001/api/chat/speak", {
           method: "POST",
           headers: {

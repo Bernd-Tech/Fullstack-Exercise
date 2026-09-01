@@ -2,7 +2,7 @@ import { v4 as uuidv4 } from "uuid";
 import streamAiResponse from "../../config/anthropicai/anthropic.ai.js";
 import { insertNewChatMessage } from "../../repositories/messages.repository.js";
 import { insertNewChatSession } from "../../repositories/sessions.repository.js";
-import { getRecentMessages } from "../../repositories/messages.repository.js";
+import { getConversationTranscript } from "../../repositories/messages.repository.js";
 
 //Have to validate and sanitize post req before passing to controller -> With zod library?
 const postMessageController = async (req, res) => {
@@ -68,14 +68,14 @@ const postMessageController = async (req, res) => {
     });
 
     //Most recent messages in reversed order sot that llm receives them in correct chronological order
-    const recentMessages = (
-      await getRecentMessages(currentSessionId, userId)
+    const conversationTranscript = (
+      await getConversationTranscript(currentSessionId, userId)
     ).reverse();
-    console.log("recent messages for ai response: ", recentMessages);
+    console.log("recent messages for ai response: ", conversationTranscript);
 
     streamResponse("loadingStage", { stage: "Thinking..." });
 
-    const aiResponse = await streamAiResponse(recentMessages, streamResponse);
+    const aiResponse = await streamAiResponse(conversationTranscript, streamResponse);
     console.log("aiResponse object: ", aiResponse);
 
     if (!aiResponse) {

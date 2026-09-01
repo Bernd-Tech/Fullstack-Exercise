@@ -21,16 +21,16 @@ export const insertNewChatMessage = async (role, userId, sessionId, messageId, m
     }
 }
 
-export const getRecentMessages = async (sessionId, userId) => {
+export const getConversationTranscript = async (sessionId, userId) => {
     const {data, error} = await supabase
     .from('chat_messages')
     .select('role, content')
     .eq('profile_id', userId)
     .eq('session_id', sessionId)
     .order('created_at', { ascending: false })
-    .limit(12)
 
     if (error) {
+        console.error("Error fetching conversation transcript: ", error);
         throw error;
     }
 
@@ -49,7 +49,5 @@ export const getSessionMessages = async (sessionId, userId) => {
         console.error("Error fetching session messages: ", error);
         throw error;
     }
-
-    console.log(`All messages for session ${sessionId}: `, data)
     return data;
 }

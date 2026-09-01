@@ -7,7 +7,7 @@ const client = new Anthropic({
 });
 
 
-const streamAiResponse = (recent_context, streamResponse) => {
+const streamAiResponse = (conversationTranscript, streamResponse) => {
 try {
 const systemPrompt = buildSystemPrompt();
 
@@ -16,7 +16,8 @@ const stream = client.messages.stream({
   system: systemPrompt,
   stream: true,
   max_tokens: 6024,
-  messages: [...recent_context],
+  cache_control: {type: "ephemeral"}, //activates automatic prompt caching (cache lifetime = 5min.)
+  messages: [...conversationTranscript],
 })
 
 console.log("claude stream: ", stream);
