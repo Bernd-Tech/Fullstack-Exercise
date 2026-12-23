@@ -2,7 +2,7 @@ import { useState } from "react";
 import { supabase } from "../../supabase-client";
 import { Button } from "../ui/Button";
 import { useNavigate, Link } from "react-router-dom";
-import { useAuth } from "../../hooks/useAuth";
+
 
 const initialLogInData = {
   email: "",
@@ -39,7 +39,7 @@ export const LogInPage = () => {
     }
     setLogInData(initialLogInData);
     // Had to use useNavigate(), because <Navigate /> is jsx which gets ignored by react if inside of helper functions
-    navigate("/ai-guide", {replace: true});
+    navigate("/ai-guide/new", {replace: true});
   };
 
   return (
